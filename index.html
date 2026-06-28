@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JS Functions — John Maina | ICT5/0419/25</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #13161d;
+      --card: #1a1e28;
+      --border: #252a38;
+      --accent: #6c63ff;
+      --accent2: #00e5a0;
+      --accent3: #ff6b6b;
+      --text: #e8eaf0;
+      --muted: #6b7280;
+      --code-bg: #0a0c11;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .header-left h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .header-left h1 span { color: var(--accent); }
+    .header-left p { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+    .badge {
+      background: linear-gradient(135deg, var(--accent), #9c8fff);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-label .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-purple { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot-green  { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+    .dot-red    { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+    .section-label h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* ── CARD ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .card h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card h3 .icon { font-size: 1.1rem; }
+
+    /* ── CODE BLOCK ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.1rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .kw  { color: #c792ea; }
+    .fn  { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .num { color: #f78c6c; }
+    .cmt { color: #546e7a; font-style: italic; }
+    .ret { color: var(--accent2); }
+
+    /* ── DEMO AREA ── */
+    .demo {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .demo label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .demo input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 0.4rem 0.7rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .demo input:focus { border-color: var(--accent); }
+    .run-btn {
+      background: linear-gradient(135deg, var(--accent), #9c8fff);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 1rem;
+      align-self: flex-start;
+      transition: opacity 0.2s;
+    }
+    .run-btn:hover { opacity: 0.85; }
+    .output {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--accent2);
+      min-height: 1.2em;
+      word-break: break-all;
+    }
+    .output.err { color: var(--accent3); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+      margin-top: 1rem;
+    }
+    footer span { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>JavaScript <span>Functions</span></h1>
+    <p>John Maina &nbsp;·&nbsp; Admission No: ICT5/0419/25</p>
+  </div>
+  <div class="badge">Assignment Submission</div>
+</header>
+
+<main>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 — STRING MANIPULATION
+  ══════════════════════════════════════ -->
+  <section>
+    <div class="section-label">
+      <div class="dot dot-purple"></div>
+      <h2>String Manipulation Functions</h2>
+    </div>
+    <div class="card-grid">
+
+      <!-- 1. Reverse a String -->
+      <div class="card">
+        <h3><span class="icon">🔁</span> Reverse a String</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">reverseString</span>(str) {
+  <span class="cmt">// split into array of chars,</span>
+  <span class="cmt">// reverse, then join back</span>
+  <span class="kw">return</span> str
+    .<span class="fn">split</span>(<span class="str">""</span>)
+    .<span class="fn">reverse</span>()
+    .<span class="fn">join</span>(<span class="str">""</span>);
+}</div>
+        <div class="demo">
+          <label>Input string</label>
+          <input id="rev-in" type="text" value="Hello World" />
+          <button class="run-btn" onclick="runReverse()">▶ Run</button>
+          <div class="output" id="rev-out"></div>
+        </div>
+      </div>
+
+      <!-- 2. Count Characters -->
+      <div class="card">
+        <h3><span class="icon">🔢</span> Count Characters</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">countChars</span>(str) {
+  <span class="cmt">// .length gives the total</span>
+  <span class="cmt">// character count directly</span>
+  <span class="kw">return</span> str.<span class="fn">length</span>;
+}</div>
+        <div class="demo">
+          <label>Input string</label>
+          <input id="cnt-in" type="text" value="JavaScript" />
+          <button class="run-btn" onclick="runCount()">▶ Run</button>
+          <div class="output" id="cnt-out"></div>
+        </div>
+      </div>
+
+      <!-- 3. Capitalize Words -->
+      <div class="card">
+        <h3><span class="icon">🅰️</span> Capitalize Words</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">capitalizeWords</span>(sentence) {
+  <span class="kw">return</span> sentence
+    .<span class="fn">split</span>(<span class="str">" "</span>)
+    .<span class="fn">map</span>(word =>
+      word.<span class="fn">charAt</span>(<span class="num">0</span>).<span class="fn">toUpperCase</span>()
+      + word.<span class="fn">slice</span>(<span class="num">1</span>).<span class="fn">toLowerCase</span>()
+    )
+    .<span class="fn">join</span>(<span class="str">" "</span>);
+}</div>
+        <div class="demo">
+          <label>Input sentence</label>
+          <input id="cap-in" type="text" value="the quick brown fox" />
+          <button class="run-btn" onclick="runCapitalize()">▶ Run</button>
+          <div class="output" id="cap-out"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 — ARRAY FUNCTIONS
+  ══════════════════════════════════════ -->
+  <section>
+    <div class="section-label">
+      <div class="dot dot-green"></div>
+      <h2>Array Functions</h2>
+    </div>
+    <div class="card-grid">
+
+      <!-- 4. Max & Min -->
+      <div class="card">
+        <h3><span class="icon">📊</span> Max &amp; Min</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">findMax</span>(arr) {
+  <span class="kw">return</span> Math.<span class="fn">max</span>(...arr);
+}
+
+<span class="kw">function</span> <span class="fn">findMin</span>(arr) {
+  <span class="kw">return</span> Math.<span class="fn">min</span>(...arr);
+}
+
+<span class="cmt">// spread (...) unpacks the array</span>
+<span class="cmt">// into individual arguments</span></div>
+        <div class="demo">
+          <label>Numbers (comma-separated)</label>
+          <input id="mm-in" type="text" value="3, 7, 1, 9, 4, 6" />
+          <button class="run-btn" onclick="runMaxMin()">▶ Run</button>
+          <div class="output" id="mm-out"></div>
+        </div>
+      </div>
+
+      <!-- 5. Sum of Array -->
+      <div class="card">
+        <h3><span class="icon">➕</span> Sum of Array</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">sumArray</span>(arr) {
+  <span class="cmt">// reduce accumulates a running</span>
+  <span class="cmt">// total across all elements</span>
+  <span class="kw">return</span> arr.<span class="fn">reduce</span>(
+    (total, num) => total + num,
+    <span class="num">0</span>
+  );
+}</div>
+        <div class="demo">
+          <label>Numbers (comma-separated)</label>
+          <input id="sum-in" type="text" value="10, 20, 30, 40" />
+          <button class="run-btn" onclick="runSum()">▶ Run</button>
+          <div class="output" id="sum-out"></div>
+        </div>
+      </div>
+
+      <!-- 6. Filter Array -->
+      <div class="card">
+        <h3><span class="icon">🔍</span> Filter Array</h3>
+        <div class="code-block"><span class="cmt">// Keep only even numbers</span>
+<span class="kw">function</span> <span class="fn">filterEvens</span>(arr) {
+  <span class="kw">return</span> arr.<span class="fn">filter</span>(
+    num => num % <span class="num">2</span> === <span class="num">0</span>
+  );
+}
+
+<span class="cmt">// Keep numbers above threshold</span>
+<span class="kw">function</span> <span class="fn">filterAbove</span>(arr, threshold) {
+  <span class="kw">return</span> arr.<span class="fn">filter</span>(
+    num => num > threshold
+  );
+}</div>
+        <div class="demo">
+          <label>Numbers (comma-separated)</label>
+          <input id="flt-in" type="text" value="1, 2, 3, 4, 5, 6, 7, 8" />
+          <button class="run-btn" onclick="runFilter()">▶ Run</button>
+          <div class="output" id="flt-out"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 — MATHEMATICAL FUNCTIONS
+  ══════════════════════════════════════ -->
+  <section>
+    <div class="section-label">
+      <div class="dot dot-red"></div>
+      <h2>Mathematical Functions</h2>
+    </div>
+    <div class="card-grid">
+
+      <!-- 7. Factorial -->
+      <div class="card">
+        <h3><span class="icon">❗</span> Factorial</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">factorial</span>(n) {
+  <span class="cmt">// Base case: 0! and 1! = 1</span>
+  <span class="kw">if</span> (n <= <span class="num">1</span>) <span class="kw">return</span> <span class="num">1</span>;
+
+  <span class="cmt">// Recursive case: n! = n × (n-1)!</span>
+  <span class="kw">return</span> n * <span class="fn">factorial</span>(n - <span class="num">1</span>);
+}
+
+<span class="cmt">// factorial(5) → 5×4×3×2×1 = 120</span></div>
+        <div class="demo">
+          <label>Enter a non-negative integer</label>
+          <input id="fac-in" type="number" value="6" min="0" max="20" />
+          <button class="run-btn" onclick="runFactorial()">▶ Run</button>
+          <div class="output" id="fac-out"></div>
+        </div>
+      </div>
+
+      <!-- 8. Prime Check -->
+      <div class="card">
+        <h3><span class="icon">🔐</span> Prime Number Check</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">isPrime</span>(n) {
+  <span class="kw">if</span> (n < <span class="num">2</span>) <span class="kw">return</span> <span class="kw">false</span>;
+
+  <span class="cmt">// Check divisors up to √n</span>
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>;
+       i <= Math.<span class="fn">sqrt</span>(n);
+       i++) {
+    <span class="kw">if</span> (n % i === <span class="num">0</span>) <span class="kw">return</span> <span class="kw">false</span>;
+  }
+  <span class="kw">return</span> <span class="kw">true</span>;
+}</div>
+        <div class="demo">
+          <label>Enter a number</label>
+          <input id="prm-in" type="number" value="17" min="0" />
+          <button class="run-btn" onclick="runPrime()">▶ Run</button>
+          <div class="output" id="prm-out"></div>
+        </div>
+      </div>
+
+      <!-- 9. Fibonacci -->
+      <div class="card">
+        <h3><span class="icon">🌀</span> Fibonacci Sequence</h3>
+        <div class="code-block"><span class="kw">function</span> <span class="fn">fibonacci</span>(terms) {
+  <span class="kw">const</span> seq = [<span class="num">0</span>, <span class="num">1</span>];
+
+  <span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">2</span>; i < terms; i++) {
+    <span class="cmt">// Each term = sum of previous two</span>
+    seq.<span class="fn">push</span>(
+      seq[i - <span class="num">1</span>] + seq[i - <span class="num">2</span>]
+    );
+  }
+
+  <span class="cmt">// Return only the requested count</span>
+  <span class="kw">return</span> seq.<span class="fn">slice</span>(<span class="num">0</span>, terms);
+}</div>
+        <div class="demo">
+          <label>Number of terms</label>
+          <input id="fib-in" type="number" value="10" min="1" max="20" />
+          <button class="run-btn" onclick="runFib()">▶ Run</button>
+          <div class="output" id="fib-out"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  John Maina &nbsp;·&nbsp; <span>ICT5/0419/25</span> &nbsp;·&nbsp; JavaScript Functions Assignment
+</footer>
+
+<script>
+  /* ── String Functions ── */
+  function reverseString(str) {
+    return str.split("").reverse().join("");
+  }
+
+  function countChars(str) {
+    return str.length;
+  }
+
+  function capitalizeWords(sentence) {
+    return sentence
+      .split(" ")
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(" ");
+  }
+
+  /* ── Array Functions ── */
+  function findMax(arr) { return Math.max(...arr); }
+  function findMin(arr) { return Math.min(...arr); }
+
+  function sumArray(arr) {
+    return arr.reduce((total, num) => total + num, 0);
+  }
+
+  function filterEvens(arr) {
+    return arr.filter(num => num % 2 === 0);
+  }
+
+  function filterAbove(arr, threshold) {
+    return arr.filter(num => num > threshold);
+  }
+
+  /* ── Math Functions ── */
+  function factorial(n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+  }
+
+  function isPrime(n) {
+    if (n < 2) return false;
+    for (let i = 2; i <= Math.sqrt(n); i++) {
+      if (n % i === 0) return false;
+    }
+    return true;
+  }
+
+  function fibonacci(terms) {
+    const seq = [0, 1];
+    for (let i = 2; i < terms; i++) {
+      seq.push(seq[i - 1] + seq[i - 2]);
+    }
+    return seq.slice(0, terms);
+  }
+
+  /* ── Demo Runners ── */
+  function setOutput(id, text, isErr = false) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'output' + (isErr ? ' err' : '');
+  }
+
+  function parseNumbers(id) {
+    return document.getElementById(id).value
+      .split(",")
+      .map(s => parseFloat(s.trim()))
+      .filter(n => !isNaN(n));
+  }
+
+  function runReverse() {
+    const val = document.getElementById('rev-in').value;
+    setOutput('rev-out', `"${reverseString(val)}"`);
+  }
+
+  function runCount() {
+    const val = document.getElementById('cnt-in').value;
+    setOutput('cnt-out', `"${val}" has ${countChars(val)} characters`);
+  }
+
+  function runCapitalize() {
+    const val = document.getElementById('cap-in').value;
+    setOutput('cap-out', `"${capitalizeWords(val)}"`);
+  }
+
+  function runMaxMin() {
+    const arr = parseNumbers('mm-in');
+    if (!arr.length) return setOutput('mm-out', 'No valid numbers', true);
+    setOutput('mm-out', `Max: ${findMax(arr)}  |  Min: ${findMin(arr)}`);
+  }
+
+  function runSum() {
+    const arr = parseNumbers('sum-in');
+    if (!arr.length) return setOutput('sum-out', 'No valid numbers', true);
+    setOutput('sum-out', `Sum = ${sumArray(arr)}`);
+  }
+
+  function runFilter() {
+    const arr = parseNumbers('flt-in');
+    if (!arr.length) return setOutput('flt-out', 'No valid numbers', true);
+    const evens = filterEvens(arr);
+    const above5 = filterAbove(arr, 5);
+    setOutput('flt-out',
+      `Even numbers: [${evens.join(', ')}]\nAbove 5: [${above5.join(', ')}]`
+    );
+  }
+
+  function runFactorial() {
+    const n = parseInt(document.getElementById('fac-in').value);
+    if (isNaN(n) || n < 0) return setOutput('fac-out', 'Enter a non-negative integer', true);
+    setOutput('fac-out', `${n}! = ${factorial(n)}`);
+  }
+
+  function runPrime() {
+    const n = parseInt(document.getElementById('prm-in').value);
+    if (isNaN(n)) return setOutput('prm-out', 'Enter a valid number', true);
+    const result = isPrime(n);
+    setOutput('prm-out', `${n} is ${result ? '✅ PRIME' : '❌ NOT prime'}`);
+  }
+
+  function runFib() {
+    const terms = parseInt(document.getElementById('fib-in').value);
+    if (isNaN(terms) || terms < 1) return setOutput('fib-out', 'Enter a positive number', true);
+    setOutput('fib-out', `[${fibonacci(terms).join(', ')}]`);
+  }
+
+  // Run all demos on load for a nice first impression
+  window.onload = () => {
+    runReverse(); runCount(); runCapitalize();
+    runMaxMin(); runSum(); runFilter();
+    runFactorial(); runPrime(); runFib();
+  };
+</script>
+</body>
+</html>
